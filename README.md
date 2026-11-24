@@ -24,6 +24,8 @@ The server listens on 127.0.0.1 only, so other devices cannot reach it.
 
 `vercel.json` and `api/index.js` run the same app as a Vercel function. Keep it **behind Vercel Authentication for all deployments**: adsb.fi allows personal, non-commercial use only, and adsbdb's route data may not be published without permission.
 
+The project is connected to its GitHub repository: a push to `main` deploys to production, and a push to any other branch makes a preview. Run `npm test` before pushing, because Vercel does not run the tests. To undo a bad deploy, use `vercel rollback`.
+
 Differences from running it yourself:
 
 - OpenSky is left out, because it may block cloud providers.
