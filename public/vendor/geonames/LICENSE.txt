@@ -1,0 +1,4 @@
+City data from GeoNames (https://www.geonames.org), licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Downloaded 25 Nov 2026 and changed:
+trimmed to places of 15,000 people or more, fewer columns, coordinates rounded.
+Provided "as is", without warranty.
