@@ -151,7 +151,7 @@
           </button>
         </header>
         <p id="d-warn" class="warn" hidden></p>
-        <div class="route" id="d-route">
+        <div class="route local-only" id="d-route">
           <h3>Likely route</h3>
           <div class="legs" id="d-legs" hidden>
             <p><strong id="d-from"></strong><span id="d-from-city"></span></p>
@@ -161,7 +161,7 @@
           <p id="d-route-text"></p>
           <p class="hint" id="d-route-note">Looked up by callsign, so it can be wrong.</p>
         </div>
-        <div class="perf" aria-hidden="true"></div>
+        <div class="perf local-only" aria-hidden="true"></div>
         <div class="stats-wrap">
           <div class="gauge" aria-hidden="true"><i id="d-gauge"></i></div>
           <dl id="d-stats"></dl>
@@ -206,10 +206,10 @@
     <section class="about">
       <h3>Data sources</h3>
       <ul>
-        <li><a href="https://adsb.fi/" target="_blank" rel="noopener noreferrer">adsb.fi</a>: aircraft positions (first choice)</li>
-        <li><a href="https://www.adsb.lol/" target="_blank" rel="noopener noreferrer">adsb.lol</a>: aircraft positions (fallback), <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a></li>
-        <li><a href="https://opensky-network.org/" target="_blank" rel="noopener noreferrer">The OpenSky Network</a>: aircraft positions (last resort)</li>
-        <li><a href="https://www.adsbdb.com/" target="_blank" rel="noopener noreferrer">adsbdb</a>: likely routes. Route data is the work of David Taylor, Edinburgh and Jim Mason, Glasgow.</li>
+        <li class="local-only"><a href="https://adsb.fi/" target="_blank" rel="noopener noreferrer">adsb.fi</a>: aircraft positions (first choice)</li>
+        <li><a href="https://www.adsb.lol/" target="_blank" rel="noopener noreferrer">adsb.lol</a>: aircraft positions<span class="local-only"> (fallback)</span>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a></li>
+        <li class="local-only"><a href="https://opensky-network.org/" target="_blank" rel="noopener noreferrer">The OpenSky Network</a>: aircraft positions (last resort)</li>
+        <li class="local-only"><a href="https://www.adsbdb.com/" target="_blank" rel="noopener noreferrer">adsbdb</a>: likely routes. Route data is the work of David Taylor, Edinburgh and Jim Mason, Glasgow.</li>
         <li><a href="https://registry.opendata.aws/noaa-gfs-bdp-pds/" target="_blank" rel="noopener noreferrer">NOAA GFS</a>: wind, rain and cloud forecast, redrawn as lines and colours. Not endorsed by NOAA.</li>
         <li><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>: map, © OpenMapTiles, data from OpenStreetMap</li>
         <li><a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>: city names, trimmed, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></li>
@@ -217,7 +217,7 @@
       </ul>
       <p class="hint" id="source-status"></p>
       <h3>Privacy</h3>
-      <p class="hint">Your location and recent places are kept in this browser, and city searches never leave it. Only a copy rounded to about 1 km is sent to the aircraft data sources. Weather files cover the whole world, so they say nothing about where you are. The map tiles you view are requested from OpenFreeMap.</p>
+      <p class="hint">Your location and recent places are kept in this browser, and city searches never leave it. Only a copy rounded to about 1 km is sent to the aircraft data sources.<span class="hosted-only"> It passes through this site’s server, hosted on Vercel, which like any website also sees your IP address.</span> Weather files cover the whole world, so they say nothing about where you are. The map tiles you view are requested from OpenFreeMap.</p>
       <p class="hint"><strong>Coverage is incomplete. Not for navigation.</strong></p>
     </section>
     </div>

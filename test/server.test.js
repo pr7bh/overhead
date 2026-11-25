@@ -123,7 +123,30 @@ test('hosted: finishes the fetch before answering, skips the local host check, s
   }
 });
 
-test('the Vercel entry point leaves OpenSky out and sends nothing when it starts', async () => {
-  const { default: handler } = await import('../api/index.js');
-  assert.equal(typeof handler, 'function');
+test('the public entry point can only reach sources that allow a public site', async () => {
+  const { default: handler, PUBLIC_SOURCES } = await import('../api/index.js');
+  assert.deepEqual(PUBLIC_SOURCES.map((s) => s.id), ['adsblol']);
+  const site = http.createServer(handler);
+  await new Promise((r) => { site.listen(0, '127.0.0.1', r); });
+  try {
+    const to = { port: site.address().port };
+    assert.equal((await raw('/api/route?callsign=BAW117', to)).status, 404, 'no route lookup');
+    assert.equal((await raw('/api/aircraft', to)).status, 400);
+  } finally {
+    site.close();
+  }
+});
+
+test('only the hosted site lets shared caches keep the forecast', async () => {
+  assert.equal((await raw('/api/forecast?field=rain')).headers['cache-control'], 'no-store');
+  const site = http.createServer(createHandler({ hub, forecast, hosted: true }));
+  await new Promise((r) => { site.listen(0, '127.0.0.1', r); });
+  try {
+    const r = await raw('/api/forecast?field=rain', { port: site.address().port });
+    assert.match(r.headers['cache-control'], /s-maxage=600/);
+    assert.equal(r.headers.vary, 'Accept-Encoding');
+    assert.equal((await raw('/api/forecast?field=cloud', { port: site.address().port })).headers['cache-control'], 'no-store', 'failures are never cached');
+  } finally {
+    site.close();
+  }
 });

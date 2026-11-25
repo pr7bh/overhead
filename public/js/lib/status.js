@@ -10,7 +10,7 @@ export function deriveStatus({ demo, location, online, serverOk, data, shown, in
   if (!location) return { kind: 'no-location', tone: 'warn', label: 'No location set', message: null };
   if (!online) return { kind: 'offline', tone: 'bad', label: 'Offline', message: 'You are offline. Updates resume when the connection returns.' };
   if (!serverOk) return { kind: 'server-down', tone: 'bad', label: 'Server not responding', message: hosted
-    ? 'Overhead is not responding. Reload the page; you may need to sign in again.'
+    ? 'Overhead is not responding. Trying again…'
     : 'The Overhead server is not responding. Check that npm start is still running.' };
   if (!data || data.state === 'loading') return { kind: 'loading', tone: 'busy', label: 'Loading', message: 'Scanning the sky…' };
   const wait = formatAge(Math.max(1000, (data.nextRefreshAt ?? now) - now));

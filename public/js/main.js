@@ -24,6 +24,7 @@ const narrowQuery = matchMedia('(max-width: 720px)');
 const foldQuery = matchMedia('(max-width: 1000px)');
 const smooth = () => !motionQuery.matches;
 
+const HOSTED = 'hosted' in document.documentElement.dataset;
 let settings = loadSettings(storage);
 let data = null;
 let serverOk = true;
@@ -383,7 +384,7 @@ document.addEventListener('keydown', (e) => {
 function updateRoute() {
   const callsign = selected.last.callsign;
   const key = demo ? 'demo' : callsign;
-  if (selected.routeFor === key) return;
+  if (HOSTED || selected.routeFor === key) return; // routes may not be published, so only local copies have them
   selected.routeFor = key;
   if (demo) return renderRoute({ status: 'demo' });
   const valid = parseCallsign(callsign);
@@ -492,7 +493,7 @@ function render() {
   const online = navigator.onLine;
   const status = deriveStatus({
     demo: Boolean(demo), location: settings.location, online, serverOk, data, shown: listed.length, inRange: planes.length,
-    now, radius: settings.radius, units: settings.units, hosted: !['127.0.0.1', 'localhost'].includes(location.hostname),
+    now, radius: settings.radius, units: settings.units, hosted: HOSTED,
   });
   renderStatus(status, { data, demo: Boolean(demo), now });
   renderList(listed, { units: settings.units, selectedId: selected?.id, onSelect: select, total: planes.length });

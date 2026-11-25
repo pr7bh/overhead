@@ -54,8 +54,8 @@ function readArea(req, q) {
   return lat === null || lon === null || radius === null ? null : { lat, lon, radius: Math.ceil(radius) };
 }
 
-async function sendBinary(req, res, body) {
-  const headers = { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store' };
+async function sendBinary(req, res, body, cache) {
+  const headers = { 'Content-Type': 'application/octet-stream', 'Cache-Control': cache, Vary: 'Accept-Encoding' };
   if (/\bgzip\b/.test(req.headers['accept-encoding'] ?? '')) {
     if (!zipped.has(body)) zipped.set(body, await gzip(body, { level: 5 }));
     body = zipped.get(body);
@@ -94,7 +94,7 @@ async function serveStatic(res, pathname) {
  * `hosted` is for running as a cloud function: there is no local Host to check, files are
  * served elsewhere, and work must finish before the answer because it stops afterwards.
  */
-export function createHandler({ hub, routes, forecast, hosted = false, log = () => {} }) {
+export function createHandler({ hub, routes = null, forecast, hosted = false, log = () => {} }) {
   return async (req, res) => {
     try {
       if (!hosted && !hostAllowed(req)) return sendJson(res, 403, { error: 'forbidden host' });
@@ -121,7 +121,7 @@ export function createHandler({ hub, routes, forecast, hosted = false, log = () 
         }
         return sendJson(res, 200, answer);
       }
-      if (url.pathname === '/api/route') {
+      if (url.pathname === '/api/route' && routes) {
         const callsign = parseCallsign(one(q, 'callsign'));
         if (!callsign) return sendJson(res, 400, { error: 'callsign is missing or invalid' });
         return sendJson(res, 200, await routes.get(callsign));
@@ -131,8 +131,10 @@ export function createHandler({ hub, routes, forecast, hosted = false, log = () 
         if (!field) return sendJson(res, 400, { error: 'field is missing or unknown' });
         const data = await forecast.get(field);
         if (!data) return sendJson(res, 503, { error: 'forecast is unavailable' });
-        if (q.get('have') === String(data.validTime)) return send(res, 204, { 'Cache-Control': 'no-store' });
-        return await sendBinary(req, res, data.body);
+        // Everyone gets the same worldwide file, so the host's cache can answer most visitors.
+        const cache = hosted ? 'public, max-age=0, s-maxage=600' : 'no-store';
+        if (q.get('have') === String(data.validTime)) return send(res, 204, { 'Cache-Control': cache });
+        return await sendBinary(req, res, data.body, cache);
       }
       return sendJson(res, 404, { error: 'not found' });
     } catch (err) {

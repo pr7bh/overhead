@@ -22,15 +22,19 @@ The server listens on 127.0.0.1 only, so other devices cannot reach it.
 
 ## On Vercel
 
-`vercel.json` and `api/index.js` run the same app as a Vercel function. Keep it **behind Vercel Authentication for all deployments**: adsb.fi allows personal, non-commercial use only, and adsbdb's route data may not be published without permission.
+`vercel.json` and `api/index.js` run the app as a public website. Anyone can visit, so it uses only sources whose terms allow that:
 
-The project is connected to its GitHub repository: a push to `main` deploys to production, and a push to any other branch makes a preview. Run `npm test` before pushing, because Vercel does not run the tests. To undo a bad deploy, use `vercel rollback`.
+- **Planes come from adsb.lol only**, at most every 3 minutes. Positions vanish after 60 s, so the map is empty for about two thirds of each cycle, and visitors looking at different places take turns.
+- **No likely routes.** adsbdb's route data may not be published without permission.
+- adsb.fi (personal use only) and OpenSky are never contacted from there. Do not add them without permission from their owners.
+- Protect preview and per-deployment addresses (Vercel's Standard Protection). Deployments made before the site was public contain the other sources.
+
+The project is connected to its GitHub repository: a push to `main` deploys to production, and a push to any other branch makes a locked preview. Run `npm test` before pushing, because Vercel does not run the tests. To undo a bad deploy, use `vercel rollback`, but never to a deployment made before the site was public: it would serve the restricted sources to everyone.
 
 Differences from running it yourself:
 
-- OpenSky is left out, because it may block cloud providers.
 - Request counts live as long as one function instance. A new instance starts again from zero, and two instances can each make a request, so the limits are close but not guaranteed. The remaining count that adsb.lol reports is still respected.
-- Your rounded location is sent to the function in a header rather than the address, so that it stays out of request logs. Vercel can see traffic to its servers, including your IP address and the callsigns you look up.
+- Your rounded location is sent to the function in a header rather than the address, so that it stays out of request logs. Vercel can see traffic to its servers, including visitors' IP addresses.
 
 ## Data sources and limits
 
