@@ -71,6 +71,61 @@ export function themedStyle(style, theme) {
   return out;
 }
 
+/** Satellite pictures with borders and place names on top. */
+export function satelliteStyle(style) {
+  const out = structuredClone(style);
+  const keep = out.layers.filter((l) => !DROP.test(l.id) && (l['source-layer'] === 'boundary' || l['source-layer'] === 'place' || l['source-layer'] === 'aerodrome_label'));
+  for (const layer of keep) {
+    const paint = (layer.paint ??= {});
+    if (layer.type === 'line') Object.assign(paint, { 'line-color': '#ffffff', 'line-opacity': 0.5 });
+    else if (layer.type === 'symbol') Object.assign(paint, { 'text-color': '#ffffff', 'text-halo-color': 'rgba(10,11,10,0.85)', 'text-halo-width': 1.4 });
+  }
+  out.sources.satellite = {
+    type: 'raster', tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'], tileSize: 256, maxzoom: 14,
+    attribution: '<a href="https://cloudless.eox.at" target="_blank" rel="noopener noreferrer">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017)',
+  };
+  out.layers = [
+    { id: 'background', type: 'background', paint: { 'background-color': '#0d100e' } },
+    // A little darker than the originals, so planes and names stand out.
+    { id: 'satellite', type: 'raster', source: 'satellite', paint: { 'raster-brightness-max': 0.86, 'raster-saturation': -0.08 } },
+    ...keep,
+  ];
+  return out;
+}
+
+const DEM = {
+  type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 13, tiles: ['https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png'],
+};
+/** Real and drawn heights differ by this much in 3D, for planes and land alike. */
+export const HEIGHT_SCALE = 2;
+
+/** Adds hills, shaded relief and, close in, buildings. `original` is the untouched style. */
+export function withTerrain(style, original, { dark, satellite }) {
+  const out = structuredClone(style);
+  out.sources.dem = { ...DEM, attribution: 'Terrain: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Tilezen and its sources</a>' };
+  out.sources['dem-shade'] = { ...DEM };
+  out.terrain = { source: 'dem', exaggeration: HEIGHT_SCALE };
+  const firstLabel = () => {
+    const i = out.layers.findIndex((l) => l.type === 'symbol');
+    return i < 0 ? out.layers.length : i;
+  };
+  if (!satellite) {
+    const road = out.layers.findIndex((l) => l['source-layer'] === 'transportation');
+    out.layers.splice(road < 0 ? firstLabel() : road, 0, {
+      id: 'relief', type: 'hillshade', source: 'dem-shade',
+      paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': dark ? '#000000' : '#6d6e68', 'hillshade-highlight-color': dark ? '#4a4b47' : '#ffffff', 'hillshade-accent-color': dark ? '#000000' : '#8d8e88' },
+    });
+  }
+  const building = original?.layers.find((l) => l.id === 'building-3d');
+  if (building) {
+    out.layers.splice(firstLabel(), 0, {
+      ...structuredClone(building),
+      paint: { ...building.paint, 'fill-extrusion-color': satellite ? '#b9b7ae' : dark ? '#33342f' : '#d4d5cf', 'fill-extrusion-opacity': 0.85 },
+    });
+  }
+  return out;
+}
+
 /** Used when the tile server cannot be reached: planes still show on a plain field. */
 export const blankStyle = (theme) => ({
   version: 8, sources: {}, layers: [{ id: 'background', type: 'background', paint: { 'background-color': (PALETTES[theme] ?? PALETTES.light).bg } }],

@@ -58,7 +58,8 @@
             <div class="legend-title">Altitude <span id="legend-unit">ft</span></div>
             <canvas id="legend-bar" width="432" height="18"></canvas>
             <div class="legend-ticks" id="legend-ticks"></div>
-            <div class="legend-keys"><span><i class="dot ground"></i>Ground</span><span><i class="dot unknown"></i>Unknown</span></div>
+            <p id="height-note" class="legend-note" hidden>3D: heights are doubled. Drag with the right button, or two fingers, to turn.</p>
+          <div class="legend-keys"><span><i class="dot ground"></i>Ground</span><span><i class="dot unknown"></i>Unknown</span></div>
           </div>
         </div>
       </section>
@@ -188,6 +189,8 @@
       <select id="set-theme"><option value="system">Match system</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
     <fieldset>
       <legend>Map</legend>
+      <label class="check"><input type="checkbox" id="set-satellite"> Satellite pictures</label>
+      <label class="check"><input type="checkbox" id="set-tilt"> 3D view, with planes at their height</label>
       <label class="check"><input type="checkbox" id="set-globe"> Show the world as a globe</label>
       <label class="check"><input type="checkbox" id="set-wind-colors"> Colour the map by wind speed</label>
     </fieldset>
@@ -212,12 +215,14 @@
         <li class="local-only"><a href="https://www.adsbdb.com/" target="_blank" rel="noopener noreferrer">adsbdb</a>: likely routes. Route data is the work of David Taylor, Edinburgh and Jim Mason, Glasgow.</li>
         <li><a href="https://registry.opendata.aws/noaa-gfs-bdp-pds/" target="_blank" rel="noopener noreferrer">NOAA GFS</a>: wind, rain and cloud forecast, redrawn as lines and colours. Not endorsed by NOAA.</li>
         <li><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>: map, © OpenMapTiles, data from OpenStreetMap</li>
+        <li><a href="https://cloudless.eox.at" target="_blank" rel="noopener noreferrer">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>: satellite pictures, slightly darkened. Not live.</li>
+        <li>Terrain: Tilezen on AWS. <a href="/vendor/terrain/ATTRIBUTION.txt" target="_blank" rel="noopener noreferrer">Full credits</a></li>
         <li><a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>: city names, trimmed, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></li>
         <li>Fonts: Unbounded and Onest, SIL Open Font License</li>
       </ul>
       <p class="hint" id="source-status"></p>
       <h3>Privacy</h3>
-      <p class="hint">Your location and recent places are kept in this browser, and city searches never leave it. Only a copy rounded to about 1 km is sent to the aircraft data sources.<span class="hosted-only"> It passes through this site’s server, hosted on Vercel, which like any website also sees your IP address.</span> Weather files cover the whole world, so they say nothing about where you are. The map tiles you view are requested from OpenFreeMap.</p>
+      <p class="hint">Your location and recent places are kept in this browser, and city searches never leave it. Only a copy rounded to about 1 km is sent to the aircraft data sources.<span class="hosted-only"> It passes through this site’s server, hosted on Vercel, which like any website also sees your IP address.</span> Weather files cover the whole world, so they say nothing about where you are. The map tiles you view are requested from OpenFreeMap, satellite pictures from EOX and, in 3D, terrain from AWS.</p>
       <p class="hint"><strong>Coverage is incomplete. Not for navigation.</strong></p>
     </section>
     </div>

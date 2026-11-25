@@ -18,8 +18,8 @@ const TYPES = {
 const SECURITY_HEADERS = {
   'Content-Security-Policy': [
     "default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'",
-    "img-src 'self' data: blob: https://tiles.openfreemap.org",
-    "connect-src 'self' https://tiles.openfreemap.org",
+    "img-src 'self' data: blob: https://tiles.openfreemap.org https://tiles.maps.eox.at https://elevation-tiles-prod.s3.amazonaws.com",
+    "connect-src 'self' https://tiles.openfreemap.org https://tiles.maps.eox.at https://elevation-tiles-prod.s3.amazonaws.com",
     "worker-src 'self' blob:", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
   ].join('; '),
   'X-Content-Type-Options': 'nosniff',

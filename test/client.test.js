@@ -10,7 +10,7 @@ import { canRetry, locateHelp } from '../public/js/lib/locate.js';
 import { matchesFilters, planeTitle } from '../public/js/lib/filters.js';
 import { closestAirborne, Fleet } from '../public/js/lib/fleet.js';
 import { distanceNm } from '../public/js/lib/geo.js';
-import { blankStyle, themedStyle } from '../public/js/lib/mapstyle.js';
+import { blankStyle, HEIGHT_SCALE, satelliteStyle, themedStyle, withTerrain } from '../public/js/lib/mapstyle.js';
 import { DEFAULTS, loadSettings, MAX_RECENT, remember, samePlace, sanitize, saveSettings } from '../public/js/lib/settings.js';
 import { describeCity, fold, nearestCity, parseCities, searchCities } from '../public/js/lib/cities.js';
 import { deriveStatus } from '../public/js/lib/status.js';
@@ -259,4 +259,31 @@ test('answers from a server with another clock are moved onto ours', () => {
   assert.deepEqual([moved.now, moved.fetchedAt, moved.nextRefreshAt, moved.aircraft[0].posTime, moved.sources[0].retryAt], [61_000, 60_900, 65_000, 60_800, null]);
   assert.equal(shiftTimes(data, 1200), data, 'small differences are left alone');
   assert.equal(shiftTimes({ ...data, aircraft: null, fetchedAt: null }, 61_000).aircraft, null);
+});
+
+test('satellite and 3D styles: imagery under the names, credits kept, original untouched', () => {
+  const style = { version: 8, sources: { s: { type: 'vector', url: 'u' } }, layers: [
+    { id: 'background', type: 'background' }, { id: 'water', type: 'fill', source: 's', 'source-layer': 'water' },
+    { id: 'road', type: 'line', source: 's', 'source-layer': 'transportation' }, { id: 'boundary_2', type: 'line', source: 's', 'source-layer': 'boundary' },
+    { id: 'building-3d', type: 'fill-extrusion', source: 's', 'source-layer': 'building', paint: { 'fill-extrusion-height': 9 } },
+    { id: 'label_city', type: 'symbol', source: 's', 'source-layer': 'place' },
+  ] };
+  const copy = structuredClone(style);
+  const sat = satelliteStyle(style);
+  assert.deepEqual(sat.layers.map((l) => l.id), ['background', 'satellite', 'boundary_2', 'label_city']);
+  assert.match(sat.sources.satellite.attribution, /EOX IT Services GmbH \(Contains modified Copernicus Sentinel data 2016 &amp; 2017\)/);
+  for (const [base, satellite] of [[sat, true], [themedStyle(style, 'dark'), false]]) {
+    const hilly = withTerrain(base, style, { dark: true, satellite });
+    const ids = hilly.layers.map((l) => l.id);
+    assert.deepEqual(hilly.terrain, { source: 'dem', exaggeration: HEIGHT_SCALE });
+    assert.match(hilly.sources.dem.attribution, /Tilezen/);
+    assert.ok(ids.indexOf('building-3d') < ids.indexOf('label_city'));
+    assert.equal(ids.includes('relief'), !satellite);
+  }
+  assert.deepEqual(style, copy);
+});
+
+test('3D and globe are never both on', () => {
+  assert.deepEqual([{ tilt: true, globe: true }, { globe: true }, { tilt: 'x', satellite: 1 }].map((x) => { const s = sanitize(x); return [s.tilt, s.globe, s.satellite]; }),
+    [[true, false, false], [false, true, false], [false, false, false]]);
 });

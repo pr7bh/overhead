@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import './helpers.js';
 import * as u from '../public/js/lib/units.js';
+import * as cam from '../public/js/lib/camera.js';
 import * as g from '../public/js/lib/geo.js';
 import { angleDelta, extrapolate, isExpired, lerpAngle } from '../public/js/lib/motion.js';
 
@@ -101,4 +102,39 @@ test('extrapolation moves along the track, then stops after 30 s', () => {
   assert.deepEqual(extrapolate({ ...r, trackDeg: null }, 10_000), { lat: 50, lon: 0 });
   assert.equal(isExpired(r, 60_000), false);
   assert.equal(isExpired(r, 60_001), true);
+});
+
+test('3D camera: points land where they should, and heights go up the screen', () => {
+  // A real camera matrix shape: look at (0.5, 0.5) from above and to the south.
+  const tilt = 1;
+  const [cy, sy] = [Math.cos(tilt), Math.sin(tilt)];
+  const d = 0.01;
+  // clip x = f*X, clip y = f*(Y cos + Z sin), w = d + (Y sin - Z cos), with Y pointing north.
+  const f = 3;
+  const row = { x: [f, 0, 0, -0.5 * f], y: [0, -f * cy, f * sy, 0.5 * f * cy], w: [0, -sy, -cy, 0.5 * sy + d] };
+  const m = [row.x[0], row.y[0], 0, row.w[0], row.x[1], row.y[1], 0, row.w[1], row.x[2], row.y[2], 0, row.w[2], row.x[3], row.y[3], 0, row.w[3]];
+  const mid = cam.projectPoint(m, 0.5, 0.5, 0, 800, 600);
+  near(mid.x, 400, 1e-9);
+  near(mid.y, 300, 1e-9);
+  assert.ok(cam.projectPoint(m, 0.5, 0.5, 0.001, 800, 600).y < 300, 'higher is further up');
+  assert.ok(cam.projectPoint(m, 0.5, 0.499, 0, 800, 600).w > mid.w, 'north is further away');
+  assert.equal(cam.projectPoint(m, 0.5, 0.9, 0, 800, 600), null, 'behind the camera');
+  const find = cam.groundFinder(m, 800, 600);
+  for (const [x, y] of [[0.5, 0.5], [0.5005, 0.4995], [0.499, 0.501]]) {
+    const q = cam.projectPoint(m, x, y, 0, 800, 600);
+    const back = find(q.x, q.y);
+    near(back.x, x, 1e-9);
+    near(back.y, y, 1e-9);
+  }
+  assert.equal(find(400, -100_000), null, 'sky');
+  assert.equal(cam.groundFinder(new Array(16).fill(0), 800, 600)(1, 1), null);
+});
+
+test('map units convert both ways', () => {
+  for (const [lat, lon] of [[51.5, -0.12], [-33.9, 151.2], [0, 180], [80, -179]]) {
+    near(cam.latOf(cam.mercY(lat)), lat, 1e-9);
+    near(cam.lonOf(cam.mercX(lon)), lon, 1e-9);
+  }
+  near(cam.mercZ(40_030_228, 0), 1, 1e-3);
+  assert.ok(cam.mercZ(1000, 60) > cam.mercZ(1000, 0));
 });

@@ -61,7 +61,7 @@ export function createHub({ ledger, sources = SOURCES, request = getJson, now = 
     const e = ledger.get(source.id);
     if (e.blockedUntil > now()) return { status: 'backoff', at: e.blockedUntil };
     if (!ledger.canSpend(source.id, source.cost(area), source.dailyBudget)) return { status: 'budget', at: nextUtcMidnight(now()) };
-    const due = e.lastRequestAt ? e.lastRequestAt + source.minIntervalMs : 0;
+    const due = e.lastRequestAt ? e.lastRequestAt + (source.paceMs ? source.paceMs(e) : source.minIntervalMs) : 0;
     return due > now() ? { status: 'waiting', at: due } : { status: 'ready', at: now() };
   }
 

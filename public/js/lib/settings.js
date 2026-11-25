@@ -6,7 +6,7 @@ export const NOTIFY_MIN = 1;
 export const NOTIFY_MAX = 25;
 
 export const DEFAULTS = Object.freeze({
-  location: null, recent: [], radius: RADIUS_DEFAULT, units: 'aviation', theme: 'system', notify: false, notifyNm: 5, wind: true, rain: false, clouds: false, windLevel: 'surface', windColors: true, weatherOpen: false, globe: false,
+  location: null, recent: [], radius: RADIUS_DEFAULT, units: 'aviation', theme: 'system', notify: false, notifyNm: 5, wind: true, rain: false, clouds: false, windLevel: 'surface', windColors: true, weatherOpen: false, globe: false, satellite: false, tilt: false,
 });
 
 export const MAX_RECENT = 5;
@@ -43,7 +43,9 @@ export function sanitize(raw) {
     clouds: s.clouds === true || s.shade === 'cloud' || s.shade === 'both',
     windColors: s.windColors !== false && s.shade !== 'off',
     weatherOpen: s.weatherOpen === true,
-    globe: s.globe === true,
+    globe: s.globe === true && s.tilt !== true,
+    satellite: s.satellite === true,
+    tilt: s.tilt === true,
     windLevel: windLevel(s.windLevel)?.id ?? DEFAULTS.windLevel,
   };
 }

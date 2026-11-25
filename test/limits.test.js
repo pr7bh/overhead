@@ -282,3 +282,30 @@ test('routes: errors back off and are not cached as "no route"', async () => {
   now.advance(60_000);
   assert.equal((await routes.get('BAW84PW')).status, 'found');
 });
+
+test('the public site spends adsb.lol\'s day quickly, then eases off, and never past it', async () => {
+  const { PUBLIC_SOURCES } = await import('../api/index.js');
+  const [lol] = PUBLIC_SOURCES;
+  assert.deepEqual([[500, 0], [201, 100], [200, 100], [61, 0], [60, 0], [400, 450]].map(([remaining, used]) => lol.paceMs({ remaining, used }) / 1000), [30, 30, 60, 60, 180, 180]);
+  const now = clock();
+  let left = 500;
+  const net = fakeNet(now, () => ({ body: fixture('adsblol'), headers: { 'x-ratelimit-remaining': String((left -= 1)), 'x-ratelimit-limit': '500' } }));
+  const hub = createHub({ ledger: new Ledger({ now }), sources: PUBLIC_SOURCES, request: net.request, now });
+  const times = [];
+  for (let t = 0; t < 10 * 3600; t += 5) {
+    const n = net.calls.length;
+    hub.query(AREA);
+    await hub.settled();
+    if (net.calls.length > n) times.push(t);
+    now.advance(5000);
+  }
+  assert.ok(times.length <= 480, 'stays inside the daily budget');
+  assert.ok(times.length > 380, 'lasts through a long day of viewing');
+  for (let i = 1; i < times.length; i += 1) assert.ok(times[i] - times[i - 1] >= 30);
+});
+
+test('as a fallback on your own computer, adsb.lol still waits 3 minutes', () => {
+  const lol = SOURCES.find((s) => s.id === 'adsblol');
+  assert.equal(lol.minIntervalMs, 180_000);
+  assert.equal(lol.paceMs, undefined);
+});

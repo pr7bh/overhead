@@ -1,5 +1,6 @@
 // Wind drawn as drifting lines on its own canvas, under the planes. Monochrome, so the
 // altitude colours of the planes keep their meaning.
+import { groundFinder, latOf, lonOf, mercX, mercY, projectPoint } from './lib/camera.js';
 import { pixelsPerSecond } from './lib/grid.js';
 
 const CELL = 12; // pixels between stored wind values
@@ -16,10 +17,11 @@ const INK = {
 const WIDTH = [0.9, 1, 1.15, 1.35, 1.6];
 
 export class WindLayer {
-  #map; #canvas; #ctx; #field = null; #theme; #still; #grid = null; #lines = []; #last = 0; #moving = false; #w = 0; #h = 0; #isGlobe;
+  #map; #canvas; #ctx; #field = null; #theme; #still; #grid = null; #lines = []; #last = 0; #moving = false; #w = 0; #h = 0; #isGlobe; #tiltMatrix;
 
-  constructor({ map, before, theme, reducedMotion, isGlobe }) {
+  constructor({ map, before, theme, reducedMotion, isGlobe, tiltMatrix }) {
     this.#isGlobe = isGlobe;
+    this.#tiltMatrix = tiltMatrix;
     this.#map = map;
     this.#theme = theme;
     this.#still = reducedMotion;
@@ -68,7 +70,8 @@ export class WindLayer {
     this.#grid = null;
     this.#lines = [];
     if (!this.#field || this.#moving || !w || !h) return;
-    this.#grid = this.#isGlobe() ? this.#globeGrid(w, h) : this.#flatGrid(w, h);
+    const tilt = this.#tiltMatrix();
+    this.#grid = this.#isGlobe() ? this.#globeGrid(w, h) : tilt ? this.#tiltGrid(tilt, w, h) : this.#flatGrid(w, h);
     const count = Math.min(MAX_LINES, Math.round(w * h * PER_PIXEL));
     this.#lines = Array.from({ length: count }, () => this.#spawn({}, true));
     if (this.#still()) this.#drawStill();
@@ -130,6 +133,47 @@ export class WindLayer {
         const ey = (east.y - base.y) / full;
         u[k] = s.u * ex + s.v * nx;
         v[k] = -(s.u * ey + s.v * ny); // kept as "up is positive", like the flat map
+        speed[k] = Math.hypot(s.u, s.v);
+        on[k] = 1;
+      }
+    }
+    return { cols, u, v, on, speed };
+  }
+
+  /** In the tilted view: the same idea, worked out from the camera without asking the map. */
+  #tiltGrid(m, w, h) {
+    const cols = Math.ceil(w / CELL) + 2;
+    const rows = Math.ceil(h / CELL) + 2;
+    const n = cols * rows;
+    const u = new Float32Array(n);
+    const v = new Float32Array(n);
+    const speed = new Float32Array(n);
+    const on = new Uint8Array(n);
+    const ground = groundFinder(m, w, h);
+    const mid = this.#map.getCenter();
+    const [cx, cy] = [mercX(mid.lng), mercY(mid.lat)];
+    const d = 1 / (512 * 2 ** this.#map.getZoom()); // about one pixel of map
+    const c0 = projectPoint(m, cx, cy, 0, w, h);
+    const c1 = projectPoint(m, cx + d * 8, cy, 0, w, h);
+    if (!c0 || !c1) return { cols, u, v, on, speed };
+    const full = Math.hypot(c1.x - c0.x, c1.y - c0.y) || 1;
+    for (let j = 0; j < rows; j += 1) {
+      for (let i = 0; i < cols; i += 1) {
+        const at = ground(i * CELL, j * CELL);
+        if (!at) continue; // sky
+        const here = projectPoint(m, at.x, at.y, 0, w, h);
+        const east = projectPoint(m, at.x + d * 8, at.y, 0, w, h);
+        const north = projectPoint(m, at.x, at.y - d * 8, 0, w, h);
+        const s = this.#field.sample(latOf(at.y), lonOf(at.x));
+        if (!here || !east || !north || !s) continue;
+        const ex = (east.x - here.x) / full;
+        const ey = (east.y - here.y) / full;
+        const nx = (north.x - here.x) / full;
+        const ny = (north.y - here.y) / full;
+        if (Math.hypot(ex, ey) < 0.08) continue; // too far off to read
+        const k = j * cols + i;
+        u[k] = s.u * ex + s.v * nx;
+        v[k] = -(s.u * ey + s.v * ny);
         speed[k] = Math.hypot(s.u, s.v);
         on[k] = 1;
       }

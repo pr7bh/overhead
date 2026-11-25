@@ -41,7 +41,7 @@ const themeName = () => (settings.theme === 'system' ? (darkQuery.matches ? 'dar
 
 /* ---------- map ---------- */
 const map = new MapView({
-  container: $('map'), theme: themeName(), globe: settings.globe, reducedMotion: () => motionQuery.matches,
+  container: $('map'), theme: themeName(), globe: settings.globe, satellite: settings.satellite, tilt: settings.tilt, reducedMotion: () => motionQuery.matches,
   center: settings.location ? [settings.location.lon, settings.location.lat] : [4, 48],
   zoom: settings.location ? 8 : 3.4,
   onPick: ({ lat, lng }) => pickPlace(lat, lng),
@@ -56,7 +56,7 @@ const map = new MapView({
     pointer = at && { lat: at.lat, lon: at.lng };
     renderWeather();
   },
-  onGlobe: (on) => update({ globe: on }),
+  onView: (view) => update(view),
   onStyleError: (bad) => { $('map-error').hidden = !bad; },
 });
 
@@ -97,7 +97,9 @@ for (const id of ['wind', 'rain', 'clouds']) $(`wx-${id}`).addEventListener('cli
 $('wx-level').addEventListener('input', (e) => weather.showLevel(Number(e.target.value), settings.units));
 $('wx-level').addEventListener('change', (e) => update({ windLevel: WIND_LEVELS[Number(e.target.value)].id }));
 $('set-wind-colors').addEventListener('change', (e) => update({ windColors: e.target.checked }));
-$('set-globe').addEventListener('change', (e) => update({ globe: e.target.checked }));
+$('set-globe').addEventListener('change', (e) => update({ globe: e.target.checked, tilt: false }));
+$('set-satellite').addEventListener('change', (e) => update({ satellite: e.target.checked }));
+$('set-tilt').addEventListener('change', (e) => update({ tilt: e.target.checked, globe: false }));
 
 function mapPadding() {
   if (narrowQuery.matches) {
@@ -136,8 +138,14 @@ function applySettings() {
   renderLegend(settings.units);
   WeatherControl.drawScales(settings.units, theme);
   $('set-globe').checked = settings.globe;
+  $('set-satellite').checked = settings.satellite;
+  $('set-tilt').checked = settings.tilt;
+  map.setSatellite(settings.satellite);
+  const tilted = map.setTilt(settings.tilt);
   $('set-wind-colors').checked = settings.windColors;
   syncWeather();
+  $('height-note').hidden = !settings.tilt;
+  if (tilted && !settings.globe) frameHome();
   if (map.setGlobe(settings.globe)) {
     if (!settings.globe) frameHome();
     else requestAnimationFrame(() => map.frameGlobe(home() ?? { lat: 30, lon: 0 }, mapPadding()));
