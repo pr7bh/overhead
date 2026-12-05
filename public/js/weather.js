@@ -134,7 +134,8 @@ export class WeatherControl {
       const extra = [blow && !calm && `wind from the ${compassName(blow.fromDeg)}`, rain && rainRate(rain[0])].filter(Boolean);
       where = [spot.label, ...extra].join(', ');
     }
-    $('wx-where').hidden = !where;
+    // Keep the line (blank if need be) while a layer is on, so the panel does not jump as the pointer moves.
+    $('wx-where').hidden = !where && !(allowed && spot && (need.wind || need.rain || need.cloud));
     setText($('wx-where-text'), where);
     // The arrow points the way the air is moving.
     $('wx-arrow-box').toggleAttribute('hidden', !blow || calm);

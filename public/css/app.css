@@ -221,7 +221,7 @@ output { color: var(--ink); font-weight: 650; }
 .wx-tile[aria-pressed=true]:hover { filter: brightness(1.06); }
 .wx-tile[aria-pressed=true] .wx-value { color: #3a3314; font-weight: 600; }
 .wx-tile:focus-visible { outline-color: var(--ink); }
-.wx-where { display: flex; gap: 7px; align-items: center; margin-top: 9px; font-size: 12.5px; line-height: 1.35; }
+.wx-where { display: flex; gap: 7px; align-items: center; margin-top: 9px; font-size: 12.5px; line-height: 1.35; min-height: 2.7em; } /* two lines, always */
 .wx-where svg { width: 16px; height: 16px; flex: none; fill: currentColor; }
 #wx-level-row { margin-top: 10px; }
 #wx-level-row label { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
