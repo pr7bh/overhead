@@ -392,6 +392,16 @@ legend + * { clear: both; }
   #side-body.folded .filters, #side-body.folded #list { display: none; }
   #side-body.folded .list-head { padding-block: 12px; }
   .detail.folded > :not(header) { display: none !important; }
+  /* With the list folded the left column is free: the map cards join it, in line with the cards above. */
+  .cards-left .map-cards { left: 16px; width: 352px; }
+  .legend, .weather { padding-left: 18px; padding-right: 12px; }
+  .weather.folded, .legend.folded { padding-block: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
+  .legend-title { font-size: 14px; }
+  .weather.folded .wx-head h2, .legend.folded .legend-title { font-size: 12.5px; font-weight: 550; color: var(--muted); }
+  .legend.folded .legend-title span { font-weight: 450; }
+}
+@media (max-width: 1000px) and (min-width: 721px) {
+  .cards-left .map-cards { width: 312px; }
 }
 @media (max-width: 720px) {
   .fold { display: none; }

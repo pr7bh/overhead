@@ -103,6 +103,21 @@ function renderFolds() {
     btn.setAttribute('aria-controls', FOLD_PANELS[key]);
   }
 }
+// With the list folded the left column has room: the map cards join it when they fit below the cards there.
+const mapCards = document.querySelector('.map-cards');
+function placeMapCards() {
+  const side = $('sidebar');
+  let fits = false;
+  if (!narrowQuery.matches && $('side-body').classList.contains('folded')) {
+    const shown = [...side.children].filter((el) => el.offsetParent);
+    const used = shown.length ? shown.at(-1).getBoundingClientRect().bottom : 0;
+    fits = used + 10 <= $('map-wrap').getBoundingClientRect().bottom - 16 - mapCards.offsetHeight;
+  }
+  $('main').classList.toggle('cards-left', fits);
+}
+new ResizeObserver(placeMapCards).observe($('sidebar'));
+new ResizeObserver(placeMapCards).observe(mapCards);
+for (const el of $('sidebar').children) new ResizeObserver(placeMapCards).observe(el);
 for (const btn of document.querySelectorAll('[data-fold]')) {
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
