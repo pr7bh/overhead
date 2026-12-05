@@ -31,7 +31,7 @@
         <div id="map-error" class="map-error" hidden>Map tiles could not be loaded. Planes still work. <button type="button" id="map-retry">Retry</button></div>
         <div class="map-cards">
           <section id="weather" class="weather" aria-labelledby="wx-title">
-            <div class="wx-head"><h2 id="wx-title">Weather</h2><span>Tap to show or hide</span></div>
+            <div class="wx-head"><h2 id="wx-title">Weather</h2><span>Tap to show or hide</span><button type="button" class="icon-btn fold" data-fold="weather" aria-expanded="true" aria-label="Weather panel"><span class="chev" aria-hidden="true"></span></button></div>
             <div class="wx-row">
               <div class="wx-tiles">
                 <button type="button" class="wx-tile" id="wx-wind" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15.5a3 3 0 1 1-3 3M3 17h7.5a2.5 2.5 0 1 1-2.5 2.5"/></svg><span class="wx-name">Wind</span><span class="wx-value" id="wx-wind-value">Off</span></button>
@@ -54,12 +54,14 @@
               <p class="wx-src" id="wx-src" hidden></p>
             </div>
           </section>
-          <div id="legend" class="legend" role="img" aria-label="Plane colours show altitude, from red near the ground through yellow and green to near white at 45,000 feet. Grey is on the ground, pink is unknown altitude.">
-            <div class="legend-title">Altitude <span id="legend-unit">ft</span></div>
+          <div id="legend" class="legend">
+            <div class="legend-head"><div class="legend-title">Altitude <span id="legend-unit">ft</span></div><button type="button" class="icon-btn fold" data-fold="legend" aria-expanded="true" aria-label="Altitude key"><span class="chev" aria-hidden="true"></span></button></div>
+            <div class="legend-body" role="img" aria-label="Plane colours show altitude, from red near the ground through yellow and green to near white at 45,000 feet. Grey is on the ground, pink is unknown altitude.">
             <canvas id="legend-bar" width="432" height="18"></canvas>
             <div class="legend-ticks" id="legend-ticks"></div>
             <p id="height-note" class="legend-note" hidden>3D: heights are doubled. Drag with the right button, or two fingers, to turn.</p>
           <div class="legend-keys"><span><i class="dot ground"></i>Ground</span><span><i class="dot unknown"></i>Unknown</span></div>
+            </div>
           </div>
         </div>
       </section>
@@ -108,7 +110,7 @@
 
         <section id="closest" class="card closest" aria-labelledby="closest-title" hidden>
           <div class="closest-text">
-            <h2 id="closest-title">Closest plane now</h2>
+            <div class="closest-head"><h2 id="closest-title">Closest plane now</h2><button type="button" class="icon-btn fold" data-fold="closest" aria-expanded="true" aria-label="Closest plane panel"><span class="chev" aria-hidden="true"></span></button></div>
             <p class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path id="closest-arrow" d="M12 3l7.5 8.2-2.2 2L13.5 9v12h-3V9l-3.8 4.2-2.2-2z"/></svg><span id="closest-dir"></span></p>
             <p id="closest-look" class="look"></p>
             <p id="closest-up" class="up"></p>
@@ -136,7 +138,7 @@
               <select id="alt-max"></select>
             </div>
           </div>
-          <div class="list-head"><span id="list-count">No planes yet</span><span>Nearest first</span></div>
+          <div class="list-head"><span id="list-count">No planes yet</span><span class="list-order">Nearest first</span><button type="button" class="icon-btn fold" data-fold="list" aria-expanded="true" aria-label="Plane list"><span class="chev" aria-hidden="true"></span></button></div>
           <ul id="list" aria-label="Planes sorted by distance"></ul>
         </div>
       </aside>
@@ -147,6 +149,7 @@
             <h2 id="d-title"></h2>
             <p id="d-sub"></p>
           </div>
+          <button type="button" class="icon-btn fold" data-fold="detail" aria-expanded="true" aria-label="Plane details"><span class="chev" aria-hidden="true"></span></button>
           <button type="button" id="d-close" class="icon-btn" aria-label="Close plane details">
             <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
           </button>

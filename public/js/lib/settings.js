@@ -6,10 +6,12 @@ export const NOTIFY_MIN = 1;
 export const NOTIFY_MAX = 25;
 
 export const DEFAULTS = Object.freeze({
-  location: null, recent: [], radius: RADIUS_DEFAULT, units: 'aviation', theme: 'system', notify: false, notifyNm: 5, wind: true, rain: false, clouds: false, windLevel: 'surface', windColors: true, weatherOpen: false, globe: false, satellite: false, tilt: false,
+  location: null, recent: [], radius: RADIUS_DEFAULT, units: 'aviation', theme: 'system', notify: false, notifyNm: 5, wind: true, rain: false, clouds: false, windLevel: 'surface', windColors: true, weatherOpen: false, globe: false, satellite: false, tilt: false, folded: [],
 });
 
 export const MAX_RECENT = 5;
+/** Map panels that can be folded down to their title. */
+export const FOLDABLE = Object.freeze(['weather', 'legend', 'closest', 'list', 'detail']);
 export const ME = 'My location';
 
 /** { lat, lon, name, me }. `name` is null for a plain spot; `me` marks the device's position. */
@@ -47,6 +49,7 @@ export function sanitize(raw) {
     satellite: s.satellite === true,
     tilt: s.tilt === true,
     windLevel: windLevel(s.windLevel)?.id ?? DEFAULTS.windLevel,
+    folded: Array.isArray(s.folded) ? FOLDABLE.filter((id) => s.folded.includes(id)) : [],
   };
 }
 export function loadSettings(storage) {

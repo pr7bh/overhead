@@ -158,7 +158,7 @@ output { color: var(--ink); font-weight: 650; }
 .filters input { width: 100%; }
 .filter-row { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 6px; }
 .filter-row select { min-width: 0; width: 100%; padding-left: 11px; font-size: 13px; font-weight: 550; }
-.list-head { display: flex; justify-content: space-between; padding: 2px 20px 8px; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+.list-head { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 2px 20px 8px; font-size: 12.5px; color: var(--muted); font-weight: 500; }
 #list { list-style: none; overflow-y: auto; flex: 1; min-height: 0; overscroll-behavior: contain; padding: 0 8px 10px; }
 #list button { width: 100%; border-radius: 14px; background: none; padding: 8px 12px 8px 10px; min-height: 56px; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 1px 12px; align-items: center; text-align: left; font-weight: 450; position: relative; }
 #list button:hover { background: var(--raised); }
@@ -208,8 +208,8 @@ output { color: var(--ink); font-weight: 650; }
 .map-cards { position: absolute; left: 384px; bottom: 16px; width: 292px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
 .map-cards > * { pointer-events: auto; }
 .legend, .weather { padding: 11px 14px; border-radius: 16px; font-size: 11.5px; }
-.wx-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 9px; color: var(--muted); font-size: 12px; }
-.wx-head h2 { font-size: 14px; font-weight: 650; color: var(--ink); }
+.wx-head { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; color: var(--muted); font-size: 12px; }
+.wx-head h2 { font-size: 14px; font-weight: 650; color: var(--ink); margin-right: auto; }
 #wx-toggle { display: none; width: 34px; }
 .wx-row { display: flex; gap: 4px; align-items: center; }
 .wx-tiles { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -231,7 +231,8 @@ output { color: var(--ink); font-weight: 650; }
 .wx-scale-name { font-size: 12px; font-weight: 600; margin-top: -4px; }
 .wx-scale canvas { display: block; width: 100%; height: 9px; }
 .wx-src { margin-top: 9px; color: var(--muted); font-size: 12px; }
-.legend-title { font-weight: 650; margin-bottom: 7px; }
+.legend-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.legend-title { font-weight: 650; }
 .legend-title span { color: var(--muted); font-weight: 450; }
 #legend-bar { display: block; width: 100%; height: 9px; }
 .legend-ticks { display: flex; justify-content: space-between; color: var(--muted); margin-top: 4px; }
@@ -370,4 +371,28 @@ legend + * { clear: both; }
 }
 @media (forced-colors: active) {
   .st-dot, .dot, #list svg, #dome-dot, .gauge i { forced-color-adjust: none; }
+}
+
+/* Folding: map panels shrink to their title row on wide screens. */
+.fold { width: 28px; min-height: 28px !important; margin: -5px -6px -5px 0; border-radius: 9px; color: var(--muted); }
+.fold:hover { color: var(--ink); }
+.detail header .fold { width: 38px; min-height: 38px !important; margin: 0; color: inherit; }
+.closest { position: relative; }
+.closest .fold { position: absolute; top: 8px; right: 8px; margin: 0; }
+.list-order { margin-left: auto; }
+@media (min-width: 721px) {
+  .weather.folded > :not(.wx-head), .weather.folded .wx-head > span { display: none !important; }
+  .weather.folded .wx-head, .legend.folded .legend-head { margin-bottom: 0; }
+  .legend.folded .legend-body { display: none; }
+  .closest.folded { padding-block: 10px; min-height: 44px; }
+  .closest.folded .fold { top: 7px; }
+  .closest.folded .closest-text { flex: 1; }
+  .closest.folded .dome, .closest.folded .closest-text > :not(.closest-head) { display: none !important; }
+  #sidebar > #side-body.folded { flex: none; }
+  #side-body.folded .filters, #side-body.folded #list { display: none; }
+  #side-body.folded .list-head { padding-block: 12px; }
+  .detail.folded > :not(header) { display: none !important; }
+}
+@media (max-width: 720px) {
+  .fold { display: none; }
 }

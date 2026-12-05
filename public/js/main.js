@@ -92,6 +92,24 @@ function renderWeather() {
 }
 foldQuery.addEventListener('change', () => renderWeather());
 $('wx-toggle').addEventListener('click', () => update({ weatherOpen: !settings.weatherOpen }));
+// Panels over the map fold down to their title (wide screens only; phones use the sheet).
+const FOLD_PANELS = { weather: 'weather', legend: 'legend', closest: 'closest', list: 'side-body', detail: 'detail' };
+function renderFolds() {
+  for (const btn of document.querySelectorAll('[data-fold]')) {
+    const key = btn.dataset.fold;
+    const folded = settings.folded.includes(key);
+    $(FOLD_PANELS[key]).classList.toggle('folded', folded);
+    btn.setAttribute('aria-expanded', String(!folded));
+    btn.setAttribute('aria-controls', FOLD_PANELS[key]);
+  }
+}
+for (const btn of document.querySelectorAll('[data-fold]')) {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const key = btn.dataset.fold;
+    update({ folded: settings.folded.includes(key) ? settings.folded.filter((k) => k !== key) : [...settings.folded, key] });
+  });
+}
 for (const id of ['wind', 'rain', 'clouds']) $(`wx-${id}`).addEventListener('click', () => update({ [id]: !settings[id] }));
 // The words follow the thumb; the forecast is fetched once it is let go.
 $('wx-level').addEventListener('input', (e) => weather.showLevel(Number(e.target.value), settings.units));
@@ -123,6 +141,7 @@ function applySettings() {
   document.documentElement.dataset.theme = theme;
   $('theme-toggle').setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
   map.setTheme(theme);
+  renderFolds();
   $('set-units').value = settings.units;
   $('set-theme').value = settings.theme;
   $('set-notify').checked = settings.notify;
